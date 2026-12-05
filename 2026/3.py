@@ -6,22 +6,22 @@ from collections import Counter
 text = open(sys.argv[1]).read().strip()
 
 tree = '#'
-lines = {}
+top_corners = {}
 
 
-def process_lines(text):
+def find_top_corners(text):
     for i, line in enumerate(text.splitlines()):
         positions = [t for t, char in enumerate(line) if char == tree]
 
         for j in range(len(positions) - 1):
             for k in range(j + 1, len(positions)):
-                lines[(i, j, k)] = {
+                top_corners[(i, j, k)] = {
                     'tl': (i, positions[j]),
                     'tr': (i, positions[k]),
                     'dist': positions[k] - positions[j]
                 }
 
-    return lines
+    return top_corners
 
 
 def find_bottom_corners(top_corners, text):
@@ -49,6 +49,6 @@ def find_bottom_corners(top_corners, text):
     return squares
 
 
-top_corners = process_lines(text)
+top_corners = find_top_corners(text)
 
-print(f'total number of squares: {len(find_bottom_corners(top_corners, text))}')
+print(f'total number of squares: {len(find_bottom_corners(find_top_corners(text), text))}')
