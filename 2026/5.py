@@ -2,6 +2,7 @@
 
 import sys
 from itertools import product
+from collections import deque
 
 text = open(sys.argv[1]).read().strip()
 
@@ -36,4 +37,22 @@ for length in (1, 2, 3):
         reachable.add(v)
 
 print(sorted(reachable))
-print(sum(reachable))
+print('sum of reachable numbers with 3 button presses : ', sum(reachable))
+
+LIMIT = 9999
+
+path = {0: ""}
+queue = deque([0])
+labels = text.split()
+
+while queue:
+    v = queue.popleft()
+    for label, press in zip(labels, buttons):
+        w = press(v)
+        if w > LIMIT or w in path:
+            continue
+        path[w] = (path[v] + " " + label).strip()
+        queue.append(w)
+
+print(list(path.items())[:5])
+print('sum of reachable 4 digit numbers : ', sum(path))
