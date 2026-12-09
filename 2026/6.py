@@ -80,12 +80,67 @@ def build_rows(airfield, edge):
 
 
 edge = finde_edge(airfield, categories)
-rows = build_rows(airfield, edge)
+airfield = build_rows(airfield, edge)
 
-print("dimensions:", len(rows), "x", len(rows[0]))
-print("equal lenghts:", len({len(z) for z in rows}) == 1)
+print("dimensions:", len(airfield), "x", len(airfield[0]))
+print("equal lenghts:", len({len(z) for z in airfield}) == 1)
 
-middle_coordinates = len(rows) // 2
+middle_coordinates = len(airfield) // 2
 
-print('center id is : ', rows[middle_coordinates][middle_coordinates])
+print('center id is : ', airfield[middle_coordinates][middle_coordinates])
 
+def get_positions(grid, ids):
+    """return the (row, column) position of each given ID"""
+    positions = {
+        id_: (row, column)
+        for row, line in enumerate(grid)
+        for column, id_ in enumerate(line)
+    }
+    result = {}
+    for id_ in ids:
+        row, column = positions[id_]
+        result[id_] = (row, column)
+    return result
+
+#get_positions(airfield, range(1,4))
+
+def rotate(grid):
+    """rotate the grid by 90 degrees"""
+    return [list(row) for row in zip(*grid[::-1])]
+
+
+def flip(grid):
+    """mirror the grid / reverse each row"""
+    return [row[::-1] for row in grid]
+
+
+def all_orientations(grid):
+    """get all 8 orientations: rotate 4 times then flip the rotate 4 times"""
+    result = []
+    for base in (grid, flip(grid)):
+        current = base
+        for _ in range(4):
+            result.append(current)
+            current = rotate(current)
+    return result
+
+
+orientations = all_orientations(airfield)
+    
+#The light with ID 1 goes at coordinates 47,30.
+#The light with ID 2 goes at coordinates 29,59.
+#The light with ID 3 goes at coordinates 56,35.
+
+for index, grid in enumerate(orientations):
+#    print(f"orientation {index}: top-left = {grid[0][0]}, center = {grid[len(grid) // 2][len(grid) // 2]}")
+    aim_one_two = (18, -29)
+    aim_one_three = (-9, -5)
+    diff_one_two = (get_positions(grid, [1])[1][1] - get_positions(grid, [2])[2][1], get_positions(grid, [1])[1][0] - get_positions(grid, [2])[2][0])
+    diff_one_three = (get_positions(grid, [1])[1][1] - get_positions(grid, [3])[3][1], get_positions(grid, [1])[1][0] - get_positions(grid, [3])[3][0])
+    if aim_one_two == diff_one_two and aim_one_three == diff_one_three:
+        print(get_positions(grid, range(1,4)))
+        print('distances between ids are found')
+        print('position of 2026 is : ', get_positions(grid, [2026]))
+
+#+20, +26
+#32, 40
